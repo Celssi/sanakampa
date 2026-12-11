@@ -1,6 +1,15 @@
-import { Component, input } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { MinimumPair } from '../MinimumPair';
+import { MinimumPair, PairPosition } from '../MinimumPair';
+import { pairPosition } from '../pair-position';
+
+type PairPositionFilter = 'kaikki' | PairPosition;
+
+const positionLabels: Record<PairPosition, string> = {
+  alku: 'alku',
+  keski: 'keski',
+  loppu: 'loppu'
+};
 
 @Component({
   selector: 'app-results-list',
@@ -35,14 +44,39 @@ import { MinimumPair } from '../MinimumPair';
     }
     @if (showMinimumPairs() && !loading() && minimumPairs().length > 0) {
       <p class="text-sm text-accent-600 mb-4 font-semibold">{{ minimumPairs().length }} minimiparia löytyi</p>
-      @for (minimumPair of minimumPairs(); track minimumPair; let i = $index) {
+      <div class="flex flex-wrap gap-2 mb-4" role="group" aria-label="Rajaa paikan mukaan">
+        @for (option of positionOptions(); track option.value) {
+          <button
+            type="button"
+            (click)="selectPosition(option.value)"
+            [attr.aria-pressed]="positionFilter() === option.value"
+            class="px-4 py-2 rounded-xl text-sm font-medium border transition-all duration-200 cursor-pointer"
+            [ngClass]="
+              positionFilter() === option.value
+                ? 'text-white bg-gradient-to-r from-accent-500 to-accent-600 border-transparent shadow-md'
+                : 'text-gray-700 bg-warm-100 border-warm-200 hover:bg-accent-50 hover:text-accent-700'
+            "
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+      @if (filteredPairs().length === 0) {
+        <p class="text-sm text-gray-600">Ei minimipareja valitussa paikassa.</p>
+      }
+      @for (minimumPair of filteredPairs(); track minimumPair; let i = $index) {
         <div
           [ngClass]="i % 2 === 0 ? 'bg-warm-50' : 'bg-white'"
           class="px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 rounded-xl hover:bg-accent-50/60 transition-colors border-b border-warm-100 last:border-0"
         >
           <dt class="text-base font-medium text-gray-800">{{ minimumPair.word }}</dt>
           <dt class="text-base font-medium text-gray-800">{{ minimumPair.pair }}</dt>
-          <dt class="text-base font-semibold text-accent-600">{{ minimumPair.change }}</dt>
+          <dt class="text-base font-semibold text-accent-600">
+            @if (positionOf(minimumPair); as position) {
+              <span class="mr-1">{{ position }}</span>
+            }
+            {{ minimumPair.change }}
+          </dt>
         </div>
       }
     }
@@ -68,11 +102,47 @@ export class ResultsListComponent {
   searchPhrase = input<string>('');
   numberOfWordSlices = input<number>(0);
 
+  positionFilter = signal<PairPositionFilter>('kaikki');
+
+  positionOptions(): { value: PairPositionFilter; label: string }[] {
+    return [
+      { value: 'kaikki', label: 'Kaikki paikat' },
+      { value: 'alku', label: positionLabels.alku },
+      { value: 'keski', label: positionLabels.keski },
+      { value: 'loppu', label: positionLabels.loppu }
+    ];
+  }
+
+  positionOf(minimumPair: MinimumPair): PairPosition | null {
+    if (minimumPair.position) {
+      return minimumPair.position;
+    }
+
+    if (minimumPair.index === undefined || minimumPair.index < 0 || !minimumPair.word) {
+      return null;
+    }
+
+    return pairPosition(minimumPair.word, minimumPair.index, minimumPair.word.length);
+  }
+
+  filteredPairs(): MinimumPair[] {
+    const filter = this.positionFilter();
+    if (filter === 'kaikki') {
+      return this.minimumPairs();
+    }
+
+    return this.minimumPairs().filter((minimumPair) => this.positionOf(minimumPair) === filter);
+  }
+
+  selectPosition(filter: PairPositionFilter): void {
+    this.positionFilter.set(filter);
+  }
+
   hasNoResults(): boolean {
     if (this.numberOfWordSlices() > 0) return false;
     const showMin = this.showMinimumPairs();
     const words = this.words();
-    const pairs = this.minimumPairs();
+    const pairs = this.filteredPairs();
     return (showMin && pairs.length === 0) || (!showMin && words.length === 0);
   }
 }

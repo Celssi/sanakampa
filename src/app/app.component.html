@@ -52,7 +52,34 @@
           [showMinimumPairs]="showMinimumPairs"
           [searchPhrase]="latestSearchPhrase"
           [numberOfWordSlices]="numberOfWordSlices"
-        />
+        >
+          <div slot="filters">
+            <label class="flex flex-col gap-1 text-sm font-medium text-gray-700">
+              Lyhin
+              <input
+                type="number"
+                min="0"
+                inputmode="numeric"
+                placeholder="–"
+                [value]="minLength ?? ''"
+                (input)="onMinLengthChange($event)"
+                class="w-24 px-3 py-2 rounded-lg border border-warm-200 bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-accent-500"
+              />
+            </label>
+            <label class="flex flex-col gap-1 text-sm font-medium text-gray-700">
+              Pisin
+              <input
+                type="number"
+                min="0"
+                inputmode="numeric"
+                placeholder="–"
+                [value]="maxLength ?? ''"
+                (input)="onMaxLengthChange($event)"
+                class="w-24 px-3 py-2 rounded-lg border border-warm-200 bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-accent-500"
+              />
+            </label>
+          </div>
+        </app-results-list>
       </dl>
     </div>
     }

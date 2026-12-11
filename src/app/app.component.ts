@@ -21,6 +21,8 @@ export class AppComponent implements OnInit, OnDestroy {
   showMinimumPairs = false;
   showHelp = false;
   latestSearchPhrase = '';
+  minLength: number | null = null;
+  maxLength: number | null = null;
 
   private subject = new Subject<string>();
   private subscription: Subscription | null = null;
@@ -103,6 +105,14 @@ export class AppComponent implements OnInit, OnDestroy {
     }
   }
 
+  onMinLengthChange(event: Event): void {
+    this.minLength = parseLengthInput((event.target as HTMLInputElement).value);
+  }
+
+  onMaxLengthChange(event: Event): void {
+    this.maxLength = parseLengthInput((event.target as HTMLInputElement).value);
+  }
+
   toggleShowHelp(): void {
     this.showHelp = !this.showHelp;
   }
@@ -113,4 +123,13 @@ export class AppComponent implements OnInit, OnDestroy {
       this.searchService.searchMinimumPairs(this.latestSearchPhrase);
     }
   }
+}
+
+function parseLengthInput(value: string): number | null {
+  const trimmed = String(value ?? '').trim();
+  if (trimmed === '') {
+    return null;
+  }
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : null;
 }

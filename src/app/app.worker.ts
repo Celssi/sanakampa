@@ -2,6 +2,7 @@
 
 import allWords from '../sanat.json';
 import { MinimumPair } from './MinimumPair';
+import { pairPosition } from './pair-position';
 import { ProcessPackage } from './ProcessPackage';
 
 function levenshteinDistance(a: string, b: string): number {
@@ -95,7 +96,13 @@ addEventListener('message', ({ data }: { data: ProcessPackage }) => {
         lengthArray.forEach((word) => {
           if (levenshteinDistance(wordCandidate, word) === 1) {
             const difference = getDifference(wordCandidate, word);
-            minimumPairs.push({ word: wordCandidate, pair: word, change: `${wordCandidate[difference]}->${word[difference]}` });
+            minimumPairs.push({
+              word: wordCandidate,
+              pair: word,
+              change: `${wordCandidate[difference]}->${word[difference]}`,
+              index: difference,
+              position: pairPosition(wordCandidate, difference, wordCandidate.length)
+            });
           }
         });
       });
@@ -119,7 +126,13 @@ addEventListener('message', ({ data }: { data: ProcessPackage }) => {
             const change = `${wordCandidate[difference]}->${word[difference]}`;
 
             if (isWantedChange(change, data.wantedChange)) {
-              minimumPairs.push({ word: wordCandidate, pair: word, change });
+              minimumPairs.push({
+                word: wordCandidate,
+                pair: word,
+                change,
+                index: difference,
+                position: pairPosition(wordCandidate, difference, wordCandidate.length)
+              });
             }
           }
         });

@@ -1,3 +1,5 @@
+import { signal, WritableSignal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { pairPosition } from './pair-position';
 import { MinimumPair } from './MinimumPair';
 import { ResultsListComponent } from './results-list/results-list.component';
@@ -26,7 +28,11 @@ describe('ResultsListComponent', () => {
   const loppu: MinimumPair = { word: 'kuva', pair: 'kuvat', change: 'a->t', index: 3, position: 'loppu' };
 
   function createComponent(pairs: MinimumPair[]): ResultsListComponent {
-    return new ResultsListComponent({ minimumPairs: () => pairs });
+    TestBed.configureTestingModule({ imports: [ResultsListComponent] });
+    const fixture = TestBed.createComponent(ResultsListComponent);
+    const component = fixture.componentInstance as unknown as { minimumPairs: WritableSignal<MinimumPair[]> };
+    component.minimumPairs = signal(pairs);
+    return fixture.componentInstance;
   }
 
   it('näyttää oletuksena kaikki parit', () => {
@@ -40,7 +46,7 @@ describe('ResultsListComponent', () => {
     expect(component.filteredPairs()).toEqual([alku]);
   });
 
-  it('suodattaa keskipaikkan ja loppupaikan', () => {
+  it('suodattaa keski- ja loppupaikan', () => {
     const component = createComponent([alku, keski, loppu]);
     component.selectPosition('keski');
     expect(component.filteredPairs()).toEqual([keski]);

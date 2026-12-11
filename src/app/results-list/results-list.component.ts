@@ -11,23 +11,25 @@ type CopyStatus = 'none' | 'success' | 'error';
   imports: [NgClass],
   host: { class: 'block' },
   template: `
-    <div class="flex flex-wrap items-end gap-4 mb-4">
-      <ng-content select="[filters]" />
-      <button
-        type="button"
-        (click)="copyToClipboard()"
-        [disabled]="visibleItems().length === 0"
-        class="inline-flex items-center px-4 py-2.5 rounded-xl font-medium text-white bg-gradient-to-r from-accent-500 to-accent-600 hover:from-accent-600 hover:to-accent-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer"
-      >
-        Kopioi
-      </button>
-      @if (copyStatus() === 'success') {
-        <p class="text-sm font-medium text-green-700">Kopioitu</p>
-      }
-      @if (copyStatus() === 'error') {
-        <p class="text-sm font-medium text-red-600">Kopiointi epäonnistui</p>
-      }
-    </div>
+    @if (searchPhrase() && !loading() && !showError()) {
+      <div class="flex flex-wrap items-end gap-4 mb-4">
+        <ng-content select="[filters]" />
+        <button
+          type="button"
+          (click)="copyToClipboard()"
+          [disabled]="visibleItems().length === 0"
+          class="inline-flex items-center px-4 py-2.5 rounded-xl font-medium text-white bg-gradient-to-r from-accent-500 to-accent-600 hover:from-accent-600 hover:to-accent-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer"
+        >
+          Kopioi
+        </button>
+        @if (copyStatus() === 'success') {
+          <p class="text-sm font-medium text-green-700">Kopioitu</p>
+        }
+        @if (copyStatus() === 'error') {
+          <p class="text-sm font-medium text-red-600">Kopiointi epäonnistui</p>
+        }
+      </div>
+    }
 
     @if (invalidRange()) {
       <p class="text-sm font-medium text-red-600 mb-4">Lyhin ei voi olla pidempi kuin pisin</p>

@@ -76,7 +76,7 @@ export class SearchService implements OnDestroy {
     this.stateSubject.next({ ...this.stateSubject.value, ...partial });
   }
 
-  search(searchPhrase: string): void {
+  private postSearch(type: 'normal' | 'minimum', searchPhrase: string): void {
     if (!searchPhrase || typeof searchPhrase !== 'string') {
       this.updateState({ loading: false });
       return;
@@ -84,18 +84,15 @@ export class SearchService implements OnDestroy {
 
     this.initWorker();
     this.updateState({ loading: true, error: false });
-    this.worker!.postMessage({ type: 'normal', searchPhrase } as ProcessPackage);
+    this.worker!.postMessage({ type, searchPhrase } as ProcessPackage);
+  }
+
+  search(searchPhrase: string): void {
+    this.postSearch('normal', searchPhrase);
   }
 
   searchMinimumPairs(searchPhrase: string): void {
-    if (!searchPhrase || typeof searchPhrase !== 'string') {
-      this.updateState({ loading: false });
-      return;
-    }
-
-    this.initWorker();
-    this.updateState({ loading: true, error: false });
-    this.worker!.postMessage({ type: 'minimum', searchPhrase } as ProcessPackage);
+    this.postSearch('minimum', searchPhrase);
   }
 
   searchSpecificMinimumPairs(wantedChange: string, allWords: string[]): void {

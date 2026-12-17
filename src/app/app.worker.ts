@@ -78,6 +78,40 @@ function getLengthArrays(words: string[]): string[][] {
 
 const lengthArrays = getLengthArrays(allWords);
 
+function collectPairs(candidates: string[], wantedChange?: string): MinimumPair[] {
+  const minimumPairs: MinimumPair[] = [];
+
+  candidates.forEach((wordCandidate) => {
+    const lengthArray = lengthArrays[wordCandidate.length - 1];
+    if (!lengthArray) return;
+
+    lengthArray.forEach((word) => {
+      if (levenshteinDistance(wordCandidate, word) === 1) {
+        const difference = getDifference(wordCandidate, word);
+        const change = `${wordCandidate[difference]}->${word[difference]}`;
+
+        if (wantedChange !== undefined && !isWantedChange(change, wantedChange)) {
+          return;
+        }
+
+        minimumPairs.push({
+          word: wordCandidate,
+          pair: word,
+          change,
+          index: difference,
+          position: pairPosition(wordCandidate, difference, wordCandidate.length)
+        });
+      }
+    });
+  });
+
+  if (wantedChange !== undefined) {
+    return minimumPairs.sort((a, b) => a.word.localeCompare(b.word));
+  }
+
+  return minimumPairs;
+}
+
 addEventListener('message', ({ data }: { data: ProcessPackage }) => {
   try {
     if (!data || !data.type) {
@@ -86,60 +120,15 @@ addEventListener('message', ({ data }: { data: ProcessPackage }) => {
     }
 
     if (data.type === 'minimum') {
-      const minimumPairs: MinimumPair[] = [];
       const wordCandidates = getWordCandidates(data.searchPhrase);
-
-      wordCandidates.forEach((wordCandidate) => {
-        const lengthArray = lengthArrays[wordCandidate.length - 1];
-        if (!lengthArray) return;
-
-        lengthArray.forEach((word) => {
-          if (levenshteinDistance(wordCandidate, word) === 1) {
-            const difference = getDifference(wordCandidate, word);
-            minimumPairs.push({
-              word: wordCandidate,
-              pair: word,
-              change: `${wordCandidate[difference]}->${word[difference]}`,
-              index: difference,
-              position: pairPosition(wordCandidate, difference, wordCandidate.length)
-            });
-          }
-        });
-      });
-
-      postMessage({ type: data.type, result: minimumPairs });
+      postMessage({ type: data.type, result: collectPairs(wordCandidates) });
     } else if (data.type === 'minimum-specific') {
-      let minimumPairs: MinimumPair[] = [];
-
       if (!data.words || !Array.isArray(data.words)) {
-        postMessage({ type: data.type, result: minimumPairs });
+        postMessage({ type: data.type, result: [] });
         return;
       }
 
-      data.words.forEach((wordCandidate) => {
-        const lengthArray = lengthArrays[wordCandidate.length - 1];
-        if (!lengthArray) return;
-
-        lengthArray.forEach((word) => {
-          if (levenshteinDistance(wordCandidate, word) === 1) {
-            const difference = getDifference(wordCandidate, word);
-            const change = `${wordCandidate[difference]}->${word[difference]}`;
-
-            if (isWantedChange(change, data.wantedChange)) {
-              minimumPairs.push({
-                word: wordCandidate,
-                pair: word,
-                change,
-                index: difference,
-                position: pairPosition(wordCandidate, difference, wordCandidate.length)
-              });
-            }
-          }
-        });
-      });
-
-      minimumPairs = minimumPairs.sort((a, b) => a.word.localeCompare(b.word));
-      postMessage({ type: data.type, result: minimumPairs });
+      postMessage({ type: data.type, result: collectPairs(data.words, data.wantedChange) });
     } else if (data.type === 'normal') {
       const wordCandidates = getWordCandidates(data.searchPhrase);
       postMessage({ type: data.type, result: wordCandidates });

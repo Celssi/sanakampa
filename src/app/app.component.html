@@ -40,21 +40,50 @@
     @if (latestSearchPhrase) {
       <!-- Results card -->
       <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-soft border border-white/50 p-6 mt-6 text-gray-800">
-      <dl>
-        @if (loading || numberOfWordSlices > 0) {
-          <app-loading-spinner />
-        }
-        <app-results-list
-          [words]="words"
-          [minimumPairs]="minimumPairs"
-          [loading]="loading"
-          [showError]="searchError"
-          [showMinimumPairs]="showMinimumPairs"
-          [searchPhrase]="latestSearchPhrase"
-          [numberOfWordSlices]="numberOfWordSlices"
-        />
-      </dl>
-    </div>
+        <dl>
+          @if (loading || numberOfWordSlices > 0) {
+            <app-loading-spinner />
+          }
+          <app-results-list
+            [words]="words"
+            [minimumPairs]="minimumPairs"
+            [loading]="loading"
+            [showError]="searchError"
+            [showMinimumPairs]="showMinimumPairs"
+            [searchPhrase]="latestSearchPhrase"
+            [numberOfWordSlices]="numberOfWordSlices"
+            [minLength]="minLength"
+            [maxLength]="maxLength"
+          >
+            <div filters>
+              <label class="flex flex-col gap-1 text-sm font-medium text-gray-700">
+                Lyhin
+                <input
+                  type="number"
+                  min="0"
+                  inputmode="numeric"
+                  placeholder="–"
+                  [value]="minLength ?? ''"
+                  (input)="onMinLengthChange($event)"
+                  class="w-24 px-3 py-2 rounded-lg border border-warm-200 bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-accent-500"
+                />
+              </label>
+              <label class="flex flex-col gap-1 text-sm font-medium text-gray-700">
+                Pisin
+                <input
+                  type="number"
+                  min="0"
+                  inputmode="numeric"
+                  placeholder="–"
+                  [value]="maxLength ?? ''"
+                  (input)="onMaxLengthChange($event)"
+                  class="w-24 px-3 py-2 rounded-lg border border-warm-200 bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-accent-500"
+                />
+              </label>
+            </div>
+          </app-results-list>
+        </dl>
+      </div>
     }
   </div>
 </main>

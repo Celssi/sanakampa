@@ -4,6 +4,7 @@ import allWords from '../sanat.json';
 import { MinimumPair } from './MinimumPair';
 import { pairPosition } from './pair-position';
 import { ProcessPackage } from './ProcessPackage';
+import { CONSONANTS, VOWELS, buildWordSearchPattern } from './word-search-pattern';
 
 function levenshteinDistance(a: string, b: string): number {
   if (a.length === 0) return b.length;
@@ -31,18 +32,12 @@ function getDifference(a: string, b: string): number {
   return [...a].findIndex((chr, i) => chr !== b[i]);
 }
 
-const consonants = '[b-df-hj-np-tv-z]';
-const consonantRegexp = new RegExp(consonants);
-
-const vowels = '(?![b-df-hj-np-tv-z]).';
-const vowelRegexp = new RegExp(vowels);
+const consonantRegexp = new RegExp(CONSONANTS);
+const vowelRegexp = new RegExp(VOWELS);
 
 function getWordCandidates(searchPhrase: string): string[] {
   try {
-    // Escape special regex characters except our custom wildcards
-    const pattern = '^' + searchPhrase.replace(/\*/g, '.*').replace(/%/g, '.').replace(/\(k\)/g, consonants).replace(/\(v\)/g, vowels) + '$';
-
-    const regex = new RegExp(pattern);
+    const regex = new RegExp(buildWordSearchPattern(searchPhrase));
 
     let wordCandidates = allWords.filter((item) => regex.test(item)).filter((w) => !w.endsWith('-') && !w.startsWith('-'));
 
